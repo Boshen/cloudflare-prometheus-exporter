@@ -1,5 +1,5 @@
 import { type DocumentNode, parse, visit } from "graphql";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it } from "vite-plus/test";
 import { z } from "zod";
 import { ErrorCode } from "../lib/errors";
 import { CloudflareMetricsClient } from "./client";

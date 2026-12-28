@@ -902,6 +902,7 @@ export class MetricExporter extends DurableObject<Env> {
 				packedMetrics === undefined &&
 				firstChunkError !== undefined
 			) {
+				// oxlint-disable-next-line typescript/only-throw-error -- Rethrows the caught value.
 				throw longestRetryError ?? firstChunkError;
 			}
 			if (usePackedStorage && queryableZones.length === 0) {

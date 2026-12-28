@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vite-plus/test";
 import type { MetricDefinition } from "../lib/metrics";
 import { serializeColumnarMetricStates } from "../lib/packed-columnar-metric";
 import {

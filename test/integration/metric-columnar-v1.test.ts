@@ -2,7 +2,7 @@
 
 import { env } from "cloudflare:workers";
 import { HttpResponse, http } from "msw";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vite-plus/test";
 import { getCloudflareMetricsClient } from "../../src/cloudflare/client";
 import {
 	createPaidZone,

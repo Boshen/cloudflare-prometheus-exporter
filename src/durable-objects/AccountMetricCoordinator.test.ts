@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it } from "vite-plus/test";
 import { AccountMetricCoordinator } from "./AccountMetricCoordinator";
 
 function createCoordinator(options: { failStream?: boolean } = {}) {

@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vite-plus/test";
 import { z } from "zod";
 import { FREE_PLAN_ID } from "../lib/filters";
 import { PackedColumnarMetricStateSchema } from "../lib/packed-columnar-metric";

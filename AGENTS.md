@@ -47,9 +47,12 @@ src/
 - `verbatimModuleSyntax: true` - explicit type imports required
 - Zod for runtime validation at boundaries
 
-**Formatting (Biome):**
+**Formatting (Oxfmt, configured in `vite.config.mts`):**
 - Tabs, double quotes
-- Auto-organize imports
+- Auto-sort imports
+
+**Linting (Oxlint, `@cloudflare/oxlint-config`):**
+- Rules that are off have a reason in `vite.config.mts`
 
 **DO Patterns:**
 - State loaded in `blockConcurrencyWhile` constructor
@@ -92,7 +95,7 @@ src/
 ```bash
 bun run dev          # Local dev (wrangler dev)
 bun run deploy       # Deploy to CF
-bun run check        # Biome lint + format check
+bun run check        # Oxlint + Oxfmt check, with type checking
 bun run format       # Auto-format
 bun run gql:generate # Regenerate GraphQL types
 bun run cf-typegen   # Regenerate worker-configuration.d.ts

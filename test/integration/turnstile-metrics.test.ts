@@ -3,7 +3,7 @@
 import { evictDurableObject } from "cloudflare:test";
 import { env } from "cloudflare:workers";
 import { HttpResponse, http } from "msw";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it } from "vite-plus/test";
 import { z } from "zod";
 import { CLOUDFLARE_GQL_URL } from "../../src/cloudflare/client";
 import type { MetricExporter } from "../../src/durable-objects/MetricExporter";

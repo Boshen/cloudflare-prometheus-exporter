@@ -60,7 +60,7 @@ Add to three places:
 
 ```bash
 npx tsc --noEmit   # exhaustive switch catches missing cases
-bun run check       # biome lint + format
+bun run check       # lint, format and types
 ```
 
 ### A5. Update README
