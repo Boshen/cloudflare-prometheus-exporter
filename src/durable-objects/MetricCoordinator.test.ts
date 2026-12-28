@@ -108,7 +108,9 @@ async function createCoordinator(
 							try {
 								onPackedExport(index);
 								yield* serializeColumnarMetricStates([state], serializeOptions);
-							} catch {}
+							} catch {
+								// Skip a snapshot that fails and continue with the next one.
+							}
 						}
 						if (id === "account:account-b" && !packedStorage) {
 							yield serializeToPrometheus(legacy, serializeOptions);
@@ -254,7 +256,9 @@ describe("MetricCoordinator packed colo output", () => {
 		const response = await coordinator.fetch(
 			new Request("https://test/export"),
 		);
-		await new Promise((resolve) => setTimeout(resolve, 0));
+		await new Promise((resolve) => {
+			setTimeout(resolve, 0);
+		});
 		expect(visitsRead).toBeLessThan(rows.length);
 		const reader = response.body?.getReader();
 		expect(reader).toBeDefined();
@@ -262,7 +266,9 @@ describe("MetricCoordinator packed colo output", () => {
 		expect(first?.value?.byteLength).toBeLessThan(66 * 1024);
 		await reader?.cancel();
 		const readsAtCancel = visitsRead;
-		await new Promise((resolve) => setTimeout(resolve, 0));
+		await new Promise((resolve) => {
+			setTimeout(resolve, 0);
+		});
 		expect(visitsRead).toBe(readsAtCancel);
 		expect(exportedSnapshots).toEqual([]);
 	});

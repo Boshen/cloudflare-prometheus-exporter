@@ -133,7 +133,7 @@ export class MetricCoordinator extends DurableObject<Env> {
 	 */
 	constructor(ctx: DurableObjectState, env: Env) {
 		super(ctx, env);
-		ctx.blockConcurrencyWhile(async () => {
+		void ctx.blockConcurrencyWhile(async () => {
 			this.state = await ctx.storage.get<MetricCoordinatorState>(STATE_KEY);
 		});
 	}

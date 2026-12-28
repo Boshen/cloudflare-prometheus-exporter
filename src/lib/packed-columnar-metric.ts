@@ -394,23 +394,25 @@ function observedColumnsByZone(
 		const labelNames = labelsByFamily.get(familyIndex) ?? [];
 		if (metric.direct !== undefined) {
 			for (const [zone, source] of metric.direct.zones) {
-				const tables = zones.get(zone) ?? new Map();
-				let columns = tables.get(familyIndex);
+				const tables =
+					zones.get(zone) ?? new Map<number, DirectColumnarColumns>();
+				const columns = tables.get(familyIndex);
 				if (columns === undefined) {
-					columns = source;
 					for (const label of labelNames) {
-						columns.labels[label] ??= Array(columns.values.length).fill("");
+						source.labels[label] ??= Array<string>(source.values.length).fill(
+							"",
+						);
 					}
-					columns.indexes.clear();
-					for (let index = 0; index < columns.values.length; index++) {
-						columns.indexes.set(
+					source.indexes.clear();
+					for (let index = 0; index < source.values.length; index++) {
+						source.indexes.set(
 							rowKey(
-								labelNames.map((label) => columns.labels[label]?.[index] ?? ""),
+								labelNames.map((label) => source.labels[label]?.[index] ?? ""),
 							),
 							index,
 						);
 					}
-					tables.set(familyIndex, columns);
+					tables.set(familyIndex, source);
 				} else {
 					for (let index = 0; index < source.values.length; index++) {
 						const tuple = labelNames.map(
@@ -432,7 +434,8 @@ function observedColumnsByZone(
 		}
 		for (const sample of metric.values) {
 			const zone = sample.labels.zone ?? "";
-			const tables = zones.get(zone) ?? new Map();
+			const tables =
+				zones.get(zone) ?? new Map<number, DirectColumnarColumns>();
 			const columns = tables.get(familyIndex) ?? emptyColumns(labelNames);
 			const tuple = labelNames.map((label) => sample.labels[label] ?? "");
 			addObservation(columns, labelNames, tuple, sample.value, family.type);

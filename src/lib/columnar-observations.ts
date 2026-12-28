@@ -72,7 +72,7 @@ export class ColumnarObservationSink {
 			family.labels.push(...discovered);
 			for (const columns of family.zones.values()) {
 				for (const label of discovered) {
-					columns.labels[label] = Array(columns.values.length).fill("");
+					columns.labels[label] = Array<string>(columns.values.length).fill("");
 				}
 				columns.indexes.clear();
 				for (let index = 0; index < columns.values.length; index++) {

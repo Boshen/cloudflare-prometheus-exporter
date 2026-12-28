@@ -193,7 +193,7 @@ export class MetricExporter extends DurableObject<Env> {
 
 	constructor(ctx: DurableObjectState, env: Env) {
 		super(ctx, env);
-		ctx.blockConcurrencyWhile(async () => {
+		void ctx.blockConcurrencyWhile(async () => {
 			try {
 				await this.loadState();
 			} catch {

@@ -90,7 +90,7 @@ export class AccountMetricCoordinator extends DurableObject<Env> {
 
 	constructor(ctx: DurableObjectState, env: Env) {
 		super(ctx, env);
-		ctx.blockConcurrencyWhile(async () => {
+		void ctx.blockConcurrencyWhile(async () => {
 			this.state =
 				await ctx.storage.get<AccountMetricCoordinatorState>(STATE_KEY);
 		});
@@ -240,7 +240,7 @@ export class AccountMetricCoordinator extends DurableObject<Env> {
 			firewallRules = {};
 			const rulesResults = await Promise.all(
 				zones.map((zone) =>
-					client.getFirewallRules(zone.id).catch((error) => {
+					client.getFirewallRules(zone.id).catch((error: unknown) => {
 						const msg = error instanceof Error ? error.message : String(error);
 						logger.warn("Failed to fetch firewall rules", {
 							zone: zone.name,

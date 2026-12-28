@@ -715,7 +715,7 @@ export class CloudflareMetricsClient {
 				const baseLabels = {
 					script_name: scriptName,
 					account: normalizedAccount,
-					status: status,
+					status,
 				};
 
 				requestsMetric.values.push({
@@ -1394,7 +1394,7 @@ export class CloudflareMetricsClient {
 				outcome: dims.outcome ?? "",
 				direction: dims.direction ?? "",
 				ip_protocol: dims.ipProtocolName ?? "",
-				...extraLabels?.(dims as NonNullable<T["dimensions"]>),
+				...extraLabels?.(dims),
 			};
 
 			bits.values.push({ labels, value: group.sum?.bits ?? 0 });
@@ -3887,7 +3887,9 @@ function createRateLimitedFetch(
 			if (attempt < MAX_RETRIES) {
 				const delay = BASE_DELAY_MS * 2 ** attempt; // 250, 500, 1000ms
 				logger.warn("Rate limited, backing off", { delay_ms: delay, attempt });
-				await new Promise((r) => setTimeout(r, delay));
+				await new Promise((resolve) => {
+					setTimeout(resolve, delay);
+				});
 			}
 		}
 
