@@ -25,88 +25,89 @@ function createClient(fetch: typeof globalThis.fetch): CloudflareMetricsClient {
 }
 
 describe("CloudflareMetricsClient", () => {
-	it.each([
-		false,
-		true,
-	])("keeps HTTP metrics grouped by datetime when packed storage=%s", async (packed) => {
-		const client = createClient(async (input, init) => {
-			const request = new Request(input, init);
-			expect(request.headers.get("X-Rate-Limit-Type")).toBe("account-based");
-			const body = z
-				.object({
-					query: z.string(),
-					variables: z.object({
-						accountID: z.string(),
-						zoneIDs: z.array(z.string()),
-					}),
-				})
-				.parse(await request.json());
-			expect(body.variables).toEqual({
-				accountID: "account-id",
-				zoneIDs: ["zone-id"],
-			});
-			expect(body.query).toMatch(
-				/accounts\s*\(filter:\s*\{accountTag:\s*\$accountID\}\)\s*\{\s*zones/,
-			);
-			expect(body.query).toContain("datetime");
-			expect(body.query).not.toContain("@skip");
-			return Response.json({
-				data: {
-					viewer: {
-						accounts: [
-							{
-								zones: [
-									{
-										zoneTag: "zone-id",
-										httpRequests1mGroups: [
-											{
-												dimensions: { datetime: "2026-01-01T00:00:00Z" },
-												sum: { requests: 1 },
-											},
-											{
-												dimensions: { datetime: "2026-01-01T00:01:00Z" },
-												sum: { requests: 2 },
-											},
-										],
-										firewallEventsAdaptiveGroups: [],
-									},
-								],
-							},
-						],
+	it.each([false, true])(
+		"keeps HTTP metrics grouped by datetime when packed storage=%s",
+		async (packed) => {
+			const client = createClient(async (input, init) => {
+				const request = new Request(input, init);
+				expect(request.headers.get("X-Rate-Limit-Type")).toBe("account-based");
+				const body = z
+					.object({
+						query: z.string(),
+						variables: z.object({
+							accountID: z.string(),
+							zoneIDs: z.array(z.string()),
+						}),
+					})
+					.parse(await request.json());
+				expect(body.variables).toEqual({
+					accountID: "account-id",
+					zoneIDs: ["zone-id"],
+				});
+				expect(body.query).toMatch(
+					/accounts\s*\(filter:\s*\{accountTag:\s*\$accountID\}\)\s*\{\s*zones/,
+				);
+				expect(body.query).toContain("datetime");
+				expect(body.query).not.toContain("@skip");
+				return Response.json({
+					data: {
+						viewer: {
+							accounts: [
+								{
+									zones: [
+										{
+											zoneTag: "zone-id",
+											httpRequests1mGroups: [
+												{
+													dimensions: { datetime: "2026-01-01T00:00:00Z" },
+													sum: { requests: 1 },
+												},
+												{
+													dimensions: { datetime: "2026-01-01T00:01:00Z" },
+													sum: { requests: 2 },
+												},
+											],
+											firewallEventsAdaptiveGroups: [],
+										},
+									],
+								},
+							],
+						},
 					},
-				},
+				});
 			});
-		});
 
-		const metrics = await client.getZoneMetrics(
-			"http-metrics",
-			"account-id",
-			["zone-id"],
-			[
+			const metrics = await client.getZoneMetrics(
+				"http-metrics",
+				"account-id",
+				["zone-id"],
+				[
+					{
+						id: "zone-id",
+						name: "example.com",
+						status: "active",
+						plan: { id: "paid", name: "Paid" },
+						account: { id: "account-id", name: "Account" },
+					},
+				],
+				{},
 				{
-					id: "zone-id",
-					name: "example.com",
-					status: "active",
-					plan: { id: "paid", name: "Paid" },
-					account: { id: "account-id", name: "Account" },
+					mintime: "2026-01-01T00:00:00Z",
+					maxtime: "2026-01-01T00:02:00Z",
 				},
-			],
-			{},
-			{
-				mintime: "2026-01-01T00:00:00Z",
-				maxtime: "2026-01-01T00:02:00Z",
-			},
-			undefined,
-			undefined,
-			false,
-			packed,
-		);
+				undefined,
+				undefined,
+				false,
+				packed,
+			);
 
-		expect(
-			metrics.find((metric) => metric.name === "cloudflare_zone_requests_total")
-				?.values,
-		).toEqual([{ labels: { zone: "example.com" }, value: 1 }]);
-	});
+			expect(
+				metrics.find(
+					(metric) => metric.name === "cloudflare_zone_requests_total",
+				)?.values,
+			).toEqual([{ labels: { zone: "example.com" }, value: 1 }]);
+		},
+	);
 
 	it("does not let the fallback entry hide an unhealthy pool", async () => {
 		const client = createClient(async () =>
@@ -367,55 +368,55 @@ describe("CloudflareMetricsClient", () => {
 		}
 	});
 
-	it.each([
-		false,
-		true,
-	])("only removes unused colo dimensions when packed storage=%s", async (packed) => {
-		const timeRange = {
-			mintime: "2026-01-01T00:00:00.000Z",
-			maxtime: "2026-01-01T00:01:00.000Z",
-		};
-		const fields: string[] = [];
-		const client = createClient(async (input, init) => {
-			const body = z
-				.object({
-					query: z.string(),
-					variables: z.object({ mintime: z.string(), maxtime: z.string() }),
-				})
-				.parse(await new Request(input, init).json());
-			expect(body.variables).toEqual(timeRange);
-			visit(parse(body.query), {
-				Field(node) {
-					fields.push(node.name.value);
-				},
+	it.each([false, true])(
+		"only removes unused colo dimensions when packed storage=%s",
+		async (packed) => {
+			const timeRange = {
+				mintime: "2026-01-01T00:00:00.000Z",
+				maxtime: "2026-01-01T00:01:00.000Z",
+			};
+			const fields: string[] = [];
+			const client = createClient(async (input, init) => {
+				const body = z
+					.object({
+						query: z.string(),
+						variables: z.object({ mintime: z.string(), maxtime: z.string() }),
+					})
+					.parse(await new Request(input, init).json());
+				expect(body.variables).toEqual(timeRange);
+				visit(parse(body.query), {
+					Field(node) {
+						fields.push(node.name.value);
+					},
+				});
+				return Response.json({ data: { viewer: { accounts: [] } } });
 			});
-			return Response.json({ data: { viewer: { accounts: [] } } });
-		});
-		await client.getZoneMetrics(
-			"colo-metrics",
-			"account-id",
-			["zone-id"],
-			[],
-			{},
-			timeRange,
-			undefined,
-			undefined,
-			false,
-			packed,
-		);
-		expect(fields).toEqual(
-			expect.arrayContaining([
-				"zoneTag",
-				"coloCode",
-				"clientRequestHTTPHost",
-				"count",
-				"visits",
-				"edgeResponseBytes",
-			]),
-		);
-		expect(fields.includes("datetime")).toBe(!packed);
-		expect(fields.includes("originResponseStatus")).toBe(!packed);
-	});
+			await client.getZoneMetrics(
+				"colo-metrics",
+				"account-id",
+				["zone-id"],
+				[],
+				{},
+				timeRange,
+				undefined,
+				undefined,
+				false,
+				packed,
+			);
+			expect(fields).toEqual(
+				expect.arrayContaining([
+					"zoneTag",
+					"coloCode",
+					"clientRequestHTTPHost",
+					"count",
+					"visits",
+					"edgeResponseBytes",
+				]),
+			);
+			expect(fields.includes("datetime")).toBe(!packed);
+			expect(fields.includes("originResponseStatus")).toBe(!packed);
+		},
+	);
 
 	it.each([
 		"worker-totals",
@@ -427,28 +428,31 @@ describe("CloudflareMetricsClient", () => {
 		"network-analytics",
 		"stream-video-playback",
 		"stream-live-inputs",
-	] as const)("surfaces %s access denial instead of reporting an empty refresh", async (query) => {
-		const fetch: typeof globalThis.fetch = async () =>
-			new Response(
-				JSON.stringify({
-					errors: [
-						{
-							message: "account does not have access to the path",
-							extensions: { code: "FORBIDDEN" },
-						},
-					],
-				}),
-				{ headers: { "content-type": "application/json" } },
-			);
-		const client = createClient(fetch);
+	] as const)(
+		"surfaces %s access denial instead of reporting an empty refresh",
+		async (query) => {
+			const fetch: typeof globalThis.fetch = async () =>
+				new Response(
+					JSON.stringify({
+						errors: [
+							{
+								message: "account does not have access to the path",
+								extensions: { code: "FORBIDDEN" },
+							},
+						],
+					}),
+					{ headers: { "content-type": "application/json" } },
+				);
+			const client = createClient(fetch);
 
-		await expect(
-			client.getAccountMetrics(query, "account-id", "Account", {
-				mintime: "2026-01-01T00:00:00.000Z",
-				maxtime: "2026-01-01T00:01:00.000Z",
-			}),
-		).rejects.toMatchObject({ code: ErrorCode.GRAPHQL_FIELD_ACCESS });
-	});
+			await expect(
+				client.getAccountMetrics(query, "account-id", "Account", {
+					mintime: "2026-01-01T00:00:00.000Z",
+					maxtime: "2026-01-01T00:01:00.000Z",
+				}),
+			).rejects.toMatchObject({ code: ErrorCode.GRAPHQL_FIELD_ACCESS });
+		},
+	);
 
 	it("allows a successful query with no observations", async () => {
 		const fetch: typeof globalThis.fetch = async () =>
@@ -531,104 +535,44 @@ describe("CloudflareMetricsClient", () => {
 			httpStatusGroup: true,
 			expected: [{ labels: { status: "2xx", zone: "example.com" }, value: 5 }],
 		},
-	])("respects HTTP status grouping when set to $httpStatusGroup", async ({
-		httpStatusGroup,
-		expected,
-	}) => {
-		const fetch: typeof globalThis.fetch = async () =>
-			new Response(
-				JSON.stringify({
-					data: {
-						viewer: {
-							accounts: [
-								{
-									zones: [
-										{
-											zoneTag: "zone-id",
-											httpRequests1mGroups: [
-												{
-													sum: {
-														requests: 5,
-														responseStatusMap: [
-															{ edgeResponseStatus: 200, requests: 3 },
-															{ edgeResponseStatus: 204, requests: 2 },
-														],
+	])(
+		"respects HTTP status grouping when set to $httpStatusGroup",
+		async ({ httpStatusGroup, expected }) => {
+			const fetch: typeof globalThis.fetch = async () =>
+				new Response(
+					JSON.stringify({
+						data: {
+							viewer: {
+								accounts: [
+									{
+										zones: [
+											{
+												zoneTag: "zone-id",
+												httpRequests1mGroups: [
+													{
+														sum: {
+															requests: 5,
+															responseStatusMap: [
+																{ edgeResponseStatus: 200, requests: 3 },
+																{ edgeResponseStatus: 204, requests: 2 },
+															],
+														},
 													},
-												},
-											],
-											firewallEventsAdaptiveGroups: [],
-										},
-									],
-								},
-							],
+												],
+												firewallEventsAdaptiveGroups: [],
+											},
+										],
+									},
+								],
+							},
 						},
-					},
-				}),
-				{ headers: { "content-type": "application/json" } },
-			);
-		const client = createClient(fetch);
+					}),
+					{ headers: { "content-type": "application/json" } },
+				);
+			const client = createClient(fetch);
 
-		const metrics = await client.getZoneMetrics(
-			"http-metrics",
-			"account-id",
-			["zone-id"],
-			[
-				{
-					id: "zone-id",
-					name: "example.com",
-					status: "active",
-					plan: { id: "paid", name: "Paid" },
-					account: { id: "account-id", name: "Account" },
-				},
-			],
-			{},
-			{
-				mintime: "2026-01-01T00:00:00.000Z",
-				maxtime: "2026-01-01T00:01:00.000Z",
-			},
-			undefined,
-			undefined,
-			httpStatusGroup,
-		);
-
-		expect(
-			metrics.find(
-				(metric) => metric.name === "cloudflare_zone_requests_status_total",
-			)?.values,
-		).toEqual(expected);
-	});
-
-	it.each([
-		"http-metrics",
-		"adaptive-metrics",
-		"edge-country-metrics",
-		"colo-metrics",
-		"colo-error-metrics",
-		"request-method-metrics",
-		"health-check-metrics",
-		"load-balancer-metrics",
-		"logpush-zone",
-		"origin-status-metrics",
-		"cache-miss-metrics",
-		"hostname-http-metrics",
-	] as const)("surfaces %s access denial for exporter backoff", async (query) => {
-		const fetch: typeof globalThis.fetch = async () =>
-			new Response(
-				JSON.stringify({
-					errors: [
-						{
-							message: "zone does not have access to the path",
-							extensions: { code: "FORBIDDEN" },
-						},
-					],
-				}),
-				{ headers: { "content-type": "application/json" } },
-			);
-		const client = createClient(fetch);
-
-		await expect(
-			client.getZoneMetrics(
-				query,
+			const metrics = await client.getZoneMetrics(
+				"http-metrics",
 				"account-id",
 				["zone-id"],
 				[
@@ -645,10 +589,73 @@ describe("CloudflareMetricsClient", () => {
 					mintime: "2026-01-01T00:00:00.000Z",
 					maxtime: "2026-01-01T00:01:00.000Z",
 				},
-				query === "hostname-http-metrics"
-					? new Set(["example.com"])
-					: undefined,
-			),
-		).rejects.toMatchObject({ code: ErrorCode.GRAPHQL_FIELD_ACCESS });
-	});
+				undefined,
+				undefined,
+				httpStatusGroup,
+			);
+
+			expect(
+				metrics.find(
+					(metric) => metric.name === "cloudflare_zone_requests_status_total",
+				)?.values,
+			).toEqual(expected);
+		},
+	);
+
+	it.each([
+		"http-metrics",
+		"adaptive-metrics",
+		"edge-country-metrics",
+		"colo-metrics",
+		"colo-error-metrics",
+		"request-method-metrics",
+		"health-check-metrics",
+		"load-balancer-metrics",
+		"logpush-zone",
+		"origin-status-metrics",
+		"cache-miss-metrics",
+		"hostname-http-metrics",
+	] as const)(
+		"surfaces %s access denial for exporter backoff",
+		async (query) => {
+			const fetch: typeof globalThis.fetch = async () =>
+				new Response(
+					JSON.stringify({
+						errors: [
+							{
+								message: "zone does not have access to the path",
+								extensions: { code: "FORBIDDEN" },
+							},
+						],
+					}),
+					{ headers: { "content-type": "application/json" } },
+				);
+			const client = createClient(fetch);
+
+			await expect(
+				client.getZoneMetrics(
+					query,
+					"account-id",
+					["zone-id"],
+					[
+						{
+							id: "zone-id",
+							name: "example.com",
+							status: "active",
+							plan: { id: "paid", name: "Paid" },
+							account: { id: "account-id", name: "Account" },
+						},
+					],
+					{},
+					{
+						mintime: "2026-01-01T00:00:00.000Z",
+						maxtime: "2026-01-01T00:01:00.000Z",
+					},
+					query === "hostname-http-metrics"
+						? new Set(["example.com"])
+						: undefined,
+				),
+			).rejects.toMatchObject({ code: ErrorCode.GRAPHQL_FIELD_ACCESS });
+		},
+	);
 });

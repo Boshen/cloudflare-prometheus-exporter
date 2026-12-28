@@ -183,63 +183,65 @@ describe("MetricExporter state recovery", () => {
 		expect(storage.setAlarm).toHaveBeenCalledOnce();
 	});
 
-	it.each([
-		false,
-		true,
-	])("backs off only a denied zone chunk while refreshing successful chunks with packed storage=%s", async (packedMetricStorage) => {
-		const storage = new AlarmStorage();
-		const zones = Array.from({ length: 11 }, (_, index) => ({
-			id: `zone-${index}`,
-			name: `zone-${index}.example.com`,
-			status: "active",
-			plan: { id: "paid", name: "Paid" },
-			account: { id: "account-id", name: "Account" },
-		}));
-		storage.values.set("state", {
-			...storedState(),
-			queryName: "adaptive-metrics",
-			zones,
-		});
-		const fetch = vi
-			.fn<typeof globalThis.fetch>()
-			.mockResolvedValueOnce(
-				new Response(
-					JSON.stringify({
-						errors: [
-							{
-								message: "zone does not have access to the path",
-								extensions: { code: "FORBIDDEN" },
-							},
-						],
+	it.each([false, true])(
+		"backs off only a denied zone chunk while refreshing successful chunks with packed storage=%s",
+		async (packedMetricStorage) => {
+			const storage = new AlarmStorage();
+			const zones = Array.from({ length: 11 }, (_, index) => ({
+				id: `zone-${index}`,
+				name: `zone-${index}.example.com`,
+				status: "active",
+				plan: { id: "paid", name: "Paid" },
+				account: { id: "account-id", name: "Account" },
+			}));
+			storage.values.set("state", {
+				...storedState(),
+				queryName: "adaptive-metrics",
+				zones,
+			});
+			const fetch = vi
+				.fn<typeof globalThis.fetch>()
+				.mockResolvedValueOnce(
+					new Response(
+						JSON.stringify({
+							errors: [
+								{
+									message: "zone does not have access to the path",
+									extensions: { code: "FORBIDDEN" },
+								},
+							],
+						}),
+						{ headers: { "content-type": "application/json" } },
+					),
+				)
+				.mockResolvedValue(
+					new Response(JSON.stringify({ data: { viewer: { accounts: [] } } }), {
+						headers: { "content-type": "application/json" },
 					}),
-					{ headers: { "content-type": "application/json" } },
-				),
-			)
-			.mockResolvedValue(
-				new Response(JSON.stringify({ data: { viewer: { accounts: [] } } }), {
-					headers: { "content-type": "application/json" },
-				}),
-			);
-		vi.stubGlobal("fetch", fetch);
-		const consoleLog = vi.spyOn(console, "log").mockImplementation(() => {});
-		const rateLimiter = { limit: vi.fn().mockResolvedValue({ success: true }) };
-		const { exporter, ready } = createExporter(storage, {
-			CLOUDFLARE_API_TOKEN: "token",
-			CONFIG_KV: { get: vi.fn().mockResolvedValue(null) },
-			CF_API_RATE_LIMITER: rateLimiter,
-			PACKED_METRIC_STORAGE: packedMetricStorage,
-		});
-		await ready;
+				);
+			vi.stubGlobal("fetch", fetch);
+			const consoleLog = vi.spyOn(console, "log").mockImplementation(() => {});
+			const rateLimiter = {
+				limit: vi.fn().mockResolvedValue({ success: true }),
+			};
+			const { exporter, ready } = createExporter(storage, {
+				CLOUDFLARE_API_TOKEN: "token",
+				CONFIG_KV: { get: vi.fn().mockResolvedValue(null) },
+				CF_API_RATE_LIMITER: rateLimiter,
+				PACKED_METRIC_STORAGE: packedMetricStorage,
+			});
+			await ready;
 
-		await exporter.alarm();
-		expect(storage.values.get("state")).toMatchObject({ lastError: null });
-		await exporter.alarm();
+			await exporter.alarm();
+			expect(storage.values.get("state")).toMatchObject({ lastError: null });
+			await exporter.alarm();
 
-		expect(fetch).toHaveBeenCalledTimes(3);
-		expect(storage.setAlarm).toHaveBeenCalledTimes(2);
-		consoleLog.mockRestore();
-		vi.unstubAllGlobals();
-	});
+			expect(fetch).toHaveBeenCalledTimes(3);
+			expect(storage.setAlarm).toHaveBeenCalledTimes(2);
+			consoleLog.mockRestore();
+			vi.unstubAllGlobals();
+		},
+	);
 
 	it("completes a packed refresh when every zone is backed off", async () => {
 		const storage = new AlarmStorage();

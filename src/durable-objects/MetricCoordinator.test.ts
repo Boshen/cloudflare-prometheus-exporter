@@ -174,32 +174,32 @@ describe("MetricCoordinator packed colo output", () => {
 		);
 	});
 
-	it.each([
-		false,
-		true,
-	])("matches legacy serialization including escaping and excludeHost=%s", async (excludeHost) => {
-		const rows = [
-			{ host: 'www.\\\\"\nexample.com', value: 10 },
-			{ host: "other.example.com", value: 20 },
-		];
-		const state = packedState(rows);
-		const coordinator = await createCoordinator([state], [], {
-			excludeHost,
-			metricsDenylist: requestsName,
-		});
-		const response = await coordinator.fetch(
-			new Request("https://test/export"),
-		);
-		expect(response.status).toBe(200);
-		expect(coloOutput(await response.text())).toEqual(
-			coloOutput(
-				serializeToPrometheus(expectedMetrics(rows), {
-					excludeLabels: excludeHost ? new Set(["host"]) : undefined,
-					denylist: new Set([requestsName]),
-				}),
-			),
-		);
-	});
+	it.each([false, true])(
+		"matches legacy serialization including escaping and excludeHost=%s",
+		async (excludeHost) => {
+			const rows = [
+				{ host: 'www.\\\\"\nexample.com', value: 10 },
+				{ host: "other.example.com", value: 20 },
+			];
+			const state = packedState(rows);
+			const coordinator = await createCoordinator([state], [], {
+				excludeHost,
+				metricsDenylist: requestsName,
+			});
+			const response = await coordinator.fetch(
+				new Request("https://test/export"),
+			);
+			expect(response.status).toBe(200);
+			expect(coloOutput(await response.text())).toEqual(
+				coloOutput(
+					serializeToPrometheus(expectedMetrics(rows), {
+						excludeLabels: excludeHost ? new Set(["host"]) : undefined,
+						denylist: new Set([requestsName]),
+					}),
+				),
+			);
+		},
+	);
 
 	it("matches numeric formatting for NaN and infinities", async () => {
 		const state = packedState(

@@ -1,8 +1,8 @@
 /// <reference types="@cloudflare/vitest-plugin/types" />
 
+import { setupNetwork } from "@msw/cloudflare";
 import { evictDurableObject, runInDurableObject } from "cloudflare:test";
 import { env } from "cloudflare:workers";
-import { setupNetwork } from "@msw/cloudflare";
 import { HttpResponse, http } from "msw";
 import { afterAll, afterEach, beforeAll } from "vite-plus/test";
 import { z } from "zod";

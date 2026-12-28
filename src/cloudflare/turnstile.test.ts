@@ -262,47 +262,48 @@ describe("Turnstile account metrics", () => {
 		);
 	});
 
-	it.each([
-		1, 2, 4,
-	])("exports every group when the page size is %s", async (queryLimit) => {
-		const client = createClient(
-			analyticsFetch([
-				event({ siteKey: "widget-b", action: "" }),
-				event({ eventType: "challenge_solved" }),
-				event({ action: "" }),
-				event({ action: "" }),
-				event({
-					siteKey: "widget-b",
-					action: "",
-					eventType: "challenge_solved",
-				}),
-				event({ action: "checkout" }),
-				event(),
-				event({ siteKey: "widget-z", datetime: timeRange.maxtime }),
-				event({ siteKey: "widget-z", datetime: "2025-12-31T23:59:59Z" }),
-				event({ siteKey: "widget-z", accountID: "another-account" }),
-			]),
-			queryLimit,
-		);
+	it.each([1, 2, 4])(
+		"exports every group when the page size is %s",
+		async (queryLimit) => {
+			const client = createClient(
+				analyticsFetch([
+					event({ siteKey: "widget-b", action: "" }),
+					event({ eventType: "challenge_solved" }),
+					event({ action: "" }),
+					event({ action: "" }),
+					event({
+						siteKey: "widget-b",
+						action: "",
+						eventType: "challenge_solved",
+					}),
+					event({ action: "checkout" }),
+					event(),
+					event({ siteKey: "widget-z", datetime: timeRange.maxtime }),
+					event({ siteKey: "widget-z", datetime: "2025-12-31T23:59:59Z" }),
+					event({ siteKey: "widget-z", accountID: "another-account" }),
+				]),
+				queryLimit,
+			);
 
-		const metrics = await client.getAccountMetrics(
-			"turnstile",
-			"account-id",
-			"My Account",
-			timeRange,
-		);
-		expect(metrics[0]?.values).toHaveLength(6);
-		expect(metrics[0]?.values).toEqual(
-			expect.arrayContaining([
-				series("widget-a", "", "challenge_issued", 2),
-				series("widget-a", "checkout", "challenge_issued", 1),
-				series("widget-a", "login", "challenge_issued", 1),
-				series("widget-a", "login", "challenge_solved", 1),
-				series("widget-b", "", "challenge_issued", 1),
-				series("widget-b", "", "challenge_solved", 1),
-			]),
-		);
-	});
+			const metrics = await client.getAccountMetrics(
+				"turnstile",
+				"account-id",
+				"My Account",
+				timeRange,
+			);
+			expect(metrics[0]?.values).toHaveLength(6);
+			expect(metrics[0]?.values).toEqual(
+				expect.arrayContaining([
+					series("widget-a", "", "challenge_issued", 2),
+					series("widget-a", "checkout", "challenge_issued", 1),
+					series("widget-a", "login", "challenge_issued", 1),
+					series("widget-a", "login", "challenge_solved", 1),
+					series("widget-b", "", "challenge_issued", 1),
+					series("widget-b", "", "challenge_solved", 1),
+				]),
+			);
+		},
+	);
 
 	it("rejects the whole window when a later page fails", async () => {
 		const fetch = analyticsFetch([event(), event({ siteKey: "widget-b" })]);
@@ -438,50 +439,48 @@ describe("Turnstile account metrics", () => {
 			extensions: {},
 			code: ErrorCode.GRAPHQL_ERROR,
 		},
-	])("rejects GraphQL failures rather than returning a successful refresh (partial=$partial, code=$code)", async ({
-		partial,
-		message,
-		extensions,
-		code,
-	}) => {
-		const client = createClient(async () =>
-			Response.json({
-				errors: [{ message, extensions }],
-				...(partial
-					? {
-							data: {
-								viewer: {
-									accounts: [
-										{
-											turnstileAdaptiveGroups: [
-												{
-													count: 7,
-													dimensions: {
-														siteKey: "widget-a",
-														action: "login",
-														eventType: "challenge_issued",
+	])(
+		"rejects GraphQL failures rather than returning a successful refresh (partial=$partial, code=$code)",
+		async ({ partial, message, extensions, code }) => {
+			const client = createClient(async () =>
+				Response.json({
+					errors: [{ message, extensions }],
+					...(partial
+						? {
+								data: {
+									viewer: {
+										accounts: [
+											{
+												turnstileAdaptiveGroups: [
+													{
+														count: 7,
+														dimensions: {
+															siteKey: "widget-a",
+															action: "login",
+															eventType: "challenge_issued",
+														},
 													},
-												},
-											],
-										},
-									],
+												],
+											},
+										],
+									},
 								},
-							},
-						}
-					: {}),
-			}),
-		);
+							}
+						: {}),
+				}),
+			);
 
-		await expect(
-			client.getAccountMetrics(
-				"turnstile",
-				"account-id",
-				"My Account",
-				timeRange,
-			),
-		).rejects.toMatchObject({
-			code,
-			graphqlErrors: [expect.objectContaining({ message })],
-		});
-	});
+			await expect(
+				client.getAccountMetrics(
+					"turnstile",
+					"account-id",
+					"My Account",
+					timeRange,
+				),
+			).rejects.toMatchObject({
+				code,
+				graphqlErrors: [expect.objectContaining({ message })],
+			});
+		},
+	);
 });

@@ -36,14 +36,10 @@ describe("boolean environment variables", () => {
 		expect(new Set(parseFlags(value))).toEqual(new Set([false]));
 	});
 
-	it.each([
-		true,
-		"true",
-		"TRUE",
-		"1",
-		"yes",
-		"on",
-	])("treats %j as true", (value) => {
-		expect(new Set(parseFlags(value))).toEqual(new Set([true]));
-	});
+	it.each([true, "true", "TRUE", "1", "yes", "on"])(
+		"treats %j as true",
+		(value) => {
+			expect(new Set(parseFlags(value))).toEqual(new Set([true]));
+		},
+	);
 });
