@@ -59,7 +59,7 @@ Add to three places:
 ### A4. Verify
 
 ```bash
-npx tsc --noEmit   # exhaustive switch catches missing cases
+bun run typecheck   # exhaustive switch catches missing cases
 bun run check       # lint, format and types
 ```
 

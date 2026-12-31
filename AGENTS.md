@@ -96,6 +96,7 @@ src/
 bun run dev          # Local dev (wrangler dev)
 bun run deploy       # Deploy to CF
 bun run check        # Oxlint + Oxfmt + Biome check, with type checking
+bun run check:fix    # Same, and fix what can be fixed
 bun run format       # Auto-format
 bun run gql:generate # Regenerate GraphQL types
 bun run cf-typegen   # Regenerate worker-configuration.d.ts

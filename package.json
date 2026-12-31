@@ -9,13 +9,14 @@
 		"cf-typegen": "wrangler types",
 		"gql:generate": "gql.tada generate output",
 		"check": "vp check && biome check",
+		"check:fix": "biome check --fix && vp check --fix",
 		"format": "vp fmt",
 		"lint": "vp lint && biome lint",
 		"test": "vp test run",
 		"test:unit": "vp test run --project unit",
 		"test:integration": "vp test run --project integration",
 		"test:watch": "vp test --project unit",
-		"typecheck": "tsc --noEmit"
+		"typecheck": "vp check --no-fmt --no-lint"
 	},
 	"devDependencies": {
 		"@biomejs/biome": "2.3.8",

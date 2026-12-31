@@ -769,7 +769,8 @@ resume the original oversized-write failure. Prefer a forward fix after deployme
 ```bash
 bun install          # Install dependencies
 bun run dev          # Run locally (port 8787)
-bun run check        # Lint + format check
+bun run check        # Lint, format and type check
+bun run check:fix    # Fix lint, format and import order
 bun run test         # Run tests
 bun run typecheck    # Type-check without emitting files
 bun run deploy       # Deploy to Cloudflare

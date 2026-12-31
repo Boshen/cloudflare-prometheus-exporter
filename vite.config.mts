@@ -60,11 +60,18 @@ export default defineConfig({
 			"worker-configuration.d.ts",
 			"src/cloudflare/gql/graphql-env.d.ts",
 		],
+		options: {
+			// Covers the same files as `tsc --noEmit`.
+			typeAware: true,
+			typeCheck: true,
+		},
 		settings: {
 			// Hono JSX uses HTML attribute names.
 			"jsx-a11y": { attributes: { for: ["for"] } },
 		},
 		rules: {
+			"vite-plus/prefer-vite-plus-imports": "error",
+
 			// Carried over from the Biome recommended rules; not in the preset.
 			// biome.json has the ones that Oxlint lacks or only partly covers.
 			"jsx-a11y/no-access-key": "error",
