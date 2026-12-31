@@ -41,7 +41,6 @@ export default defineConfig({
 		printWidth: 80,
 		useTabs: true,
 		embeddedLanguageFormatting: "off",
-		sortImports: { newlinesBetween: false },
 		sortPackageJson: false,
 		overrides: [{ files: ["**/*.jsonc"], options: { trailingComma: "none" } }],
 		ignorePatterns: [
@@ -67,6 +66,7 @@ export default defineConfig({
 		},
 		rules: {
 			// Carried over from the Biome recommended rules; not in the preset.
+			// biome.json has the ones that Oxlint lacks or only partly covers.
 			"jsx-a11y/no-access-key": "error",
 			"jsx-a11y/no-aria-hidden-on-focusable": "error",
 			"jsx-a11y/aria-unsupported-elements": "error",
@@ -133,7 +133,6 @@ export default defineConfig({
 			"unicorn/no-document-cookie": "error",
 			"eslint/no-template-curly-in-string": "error",
 			"unicorn/no-thenable": "error",
-			"typescript/adjacent-overload-signatures": "error",
 			"eslint/default-case-last": "error",
 			"unicorn/no-instanceof-array": "error",
 			"react/void-dom-elements-no-children": "error",
@@ -175,13 +174,38 @@ export default defineConfig({
 			{
 				files: ["**/*.test.ts", "test/**"],
 				rules: {
-					// Biome enforced these in tests; the preset turns them off there.
-					"typescript/no-explicit-any": "error",
-					"typescript/no-non-null-assertion": "error",
 					// Tests build partial mocks and wrap values in proxies.
 					"quality/no-chained-type-assertions": "off",
 					"quality/no-reflect-get": "off",
 					"typescript/no-unsafe-return": "off",
+				},
+			},
+			{
+				// Carried over from Biome. The preset turns these off for TypeScript or
+				// test files, so this comes last.
+				files: ["**/*"],
+				rules: {
+					"eslint/constructor-super": "error",
+					"eslint/getter-return": "error",
+					"eslint/no-class-assign": "error",
+					"eslint/no-const-assign": "error",
+					"eslint/no-dupe-class-members": "error",
+					"eslint/no-dupe-keys": "error",
+					"eslint/no-func-assign": "error",
+					"eslint/no-import-assign": "error",
+					"eslint/no-new-native-nonconstructor": "error",
+					"eslint/no-obj-calls": "error",
+					"eslint/no-setter-return": "error",
+					"eslint/no-this-before-super": "error",
+					"eslint/no-unreachable": "error",
+					"eslint/no-unsafe-negation": "error",
+					"eslint/no-with": "error",
+					"eslint/no-unused-vars": [
+						"error",
+						{ args: "all", argsIgnorePattern: "^_", varsIgnorePattern: "^_" },
+					],
+					"typescript/no-explicit-any": "error",
+					"typescript/no-non-null-assertion": "error",
 				},
 			},
 		],

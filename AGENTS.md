@@ -49,10 +49,10 @@ src/
 
 **Formatting (Oxfmt, configured in `vite.config.mts`):**
 - Tabs, double quotes
-- Auto-sort imports
 
 **Linting (Oxlint, `@cloudflare/oxlint-config`):**
 - Rules that are off have a reason in `vite.config.mts`
+- Biome sorts imports and runs the rules in `biome.json`, which Oxlint lacks or only partly covers
 
 **DO Patterns:**
 - State loaded in `blockConcurrencyWhile` constructor
@@ -95,7 +95,7 @@ src/
 ```bash
 bun run dev          # Local dev (wrangler dev)
 bun run deploy       # Deploy to CF
-bun run check        # Oxlint + Oxfmt check, with type checking
+bun run check        # Oxlint + Oxfmt + Biome check, with type checking
 bun run format       # Auto-format
 bun run gql:generate # Regenerate GraphQL types
 bun run cf-typegen   # Regenerate worker-configuration.d.ts

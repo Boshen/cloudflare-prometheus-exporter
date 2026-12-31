@@ -1,0 +1,107 @@
+{
+	"$schema": "https://biomejs.dev/schemas/2.3.8/schema.json",
+	"vcs": {
+		"enabled": true,
+		"clientKind": "git",
+		"useIgnoreFile": true
+	},
+	"files": {
+		"ignoreUnknown": false,
+		"includes": [
+			"**",
+			"!worker-configuration.d.ts",
+			"!src/gql/graphql-env.d.ts",
+			"!src/gql/schema.gql",
+			"!src/cloudflare/gql/graphql-env.d.ts",
+			"!src/cloudflare/gql/schema.gql"
+		]
+	},
+	"formatter": {
+		"enabled": false
+	},
+	"assist": {
+		"enabled": true,
+		"actions": {
+			"source": {
+				"organizeImports": "on"
+			}
+		}
+	},
+	"linter": {
+		"enabled": true,
+		"rules": {
+			"recommended": false,
+			"a11y": {
+				"noAutofocus": "on",
+				"noPositiveTabindex": "on",
+				"noRedundantRoles": "on",
+				"noStaticElementInteractions": "on",
+				"noSvgWithoutTitle": "on",
+				"useAnchorContent": "on",
+				"useAriaPropsForRole": "on",
+				"useAriaPropsSupportedByRole": "on",
+				"useButtonType": "on",
+				"useFocusableInteractive": "on",
+				"useHeadingContent": "on",
+				"useSemanticElements": "on",
+				"useValidAnchor": "on",
+				"useValidLang": "on"
+			},
+			"complexity": {
+				"noAdjacentSpacesInRegex": "on",
+				"noCommaOperator": "on",
+				"noFlatMapIdentity": "on",
+				"noStaticOnlyClass": "on",
+				"noThisInStatic": "on",
+				"noUselessContinue": "on",
+				"noUselessStringRaw": "on",
+				"noUselessSwitchCase": "on",
+				"noUselessThisAlias": "on",
+				"noUselessUndefinedInitialization": "on",
+				"useArrowFunction": "on",
+				"useLiteralKeys": "on",
+				"useOptionalChain": "on",
+				"useSimpleNumberKeys": "on"
+			},
+			"correctness": {
+				"noEmptyCharacterClassInRegex": "on",
+				"noInvalidBuiltinInstantiation": "on",
+				"noInvalidConstructorSuper": "on",
+				"noStringCaseMismatch": "on",
+				"noUnreachable": "on",
+				"noUnusedFunctionParameters": "on",
+				"noUnusedImports": "on",
+				"noUnusedVariables": "on",
+				"noVoidElementsWithChildren": "on",
+				"noVoidTypeReturn": "on"
+			},
+			"performance": {
+				"noAccumulatingSpread": "on",
+				"noDynamicNamespaceImportAccess": "on"
+			},
+			"style": {
+				"useArrayLiterals": "on",
+				"useExportType": "on"
+			},
+			"suspicious": {
+				"noAssignInExpressions": "on",
+				"noCommentText": "on",
+				"noConfusingLabels": "on",
+				"noDuplicateJsxProps": "on",
+				"noDuplicateObjectKeys": "on",
+				"noDuplicateParameters": "on",
+				"noFallthroughSwitchClause": "on",
+				"noImplicitAnyLet": "on",
+				"noOctalEscape": "on",
+				"noRedeclare": "on",
+				"noRedundantUseStrict": "on",
+				"noShadowRestrictedNames": "on",
+				"noSuspiciousSemicolonInJsx": "on",
+				"useAdjacentOverloadSignatures": "on",
+				"useGetterReturn": "on",
+				"useGoogleFontDisplay": "on",
+				"useIterableCallbackReturn": "on"
+			}
+		}
+	}
+}
