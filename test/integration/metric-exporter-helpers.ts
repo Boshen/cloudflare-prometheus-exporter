@@ -3,7 +3,7 @@
 import { evictDurableObject, runInDurableObject } from "cloudflare:test";
 import { env } from "cloudflare:workers";
 import { setupNetwork } from "@msw/cloudflare";
-import { HttpResponse, http } from "msw";
+import { http, HttpResponse } from "msw";
 import { afterAll, afterEach, beforeAll } from "vite-plus/test";
 import { z } from "zod";
 import { CLOUDFLARE_GQL_URL } from "../../src/cloudflare/client";

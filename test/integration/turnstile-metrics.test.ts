@@ -2,7 +2,7 @@
 
 import { evictDurableObject } from "cloudflare:test";
 import { env } from "cloudflare:workers";
-import { HttpResponse, http } from "msw";
+import { http, HttpResponse } from "msw";
 import { describe, expect, it } from "vite-plus/test";
 import { z } from "zod";
 import { CLOUDFLARE_GQL_URL } from "../../src/cloudflare/client";

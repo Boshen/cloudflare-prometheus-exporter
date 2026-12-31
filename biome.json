@@ -20,12 +20,7 @@
 		"enabled": false
 	},
 	"assist": {
-		"enabled": true,
-		"actions": {
-			"source": {
-				"organizeImports": "on"
-			}
-		}
+		"enabled": false
 	},
 	"linter": {
 		"enabled": true,
@@ -33,30 +28,23 @@
 			"recommended": false,
 			"a11y": {
 				"noAutofocus": "on",
-				"noPositiveTabindex": "on",
 				"noRedundantRoles": "on",
-				"noStaticElementInteractions": "on",
 				"noSvgWithoutTitle": "on",
 				"useAnchorContent": "on",
 				"useAriaPropsForRole": "on",
 				"useAriaPropsSupportedByRole": "on",
-				"useButtonType": "on",
 				"useFocusableInteractive": "on",
 				"useHeadingContent": "on",
 				"useSemanticElements": "on",
-				"useValidAnchor": "on",
 				"useValidLang": "on"
 			},
 			"complexity": {
 				"noAdjacentSpacesInRegex": "on",
-				"noCommaOperator": "on",
 				"noFlatMapIdentity": "on",
 				"noStaticOnlyClass": "on",
 				"noThisInStatic": "on",
 				"noUselessContinue": "on",
 				"noUselessStringRaw": "on",
-				"noUselessSwitchCase": "on",
-				"noUselessThisAlias": "on",
 				"noUselessUndefinedInitialization": "on",
 				"useArrowFunction": "on",
 				"useLiteralKeys": "on",
@@ -65,14 +53,10 @@
 			},
 			"correctness": {
 				"noEmptyCharacterClassInRegex": "on",
-				"noInvalidBuiltinInstantiation": "on",
-				"noInvalidConstructorSuper": "on",
 				"noStringCaseMismatch": "on",
 				"noUnreachable": "on",
 				"noUnusedFunctionParameters": "on",
 				"noUnusedImports": "on",
-				"noUnusedVariables": "on",
-				"noVoidElementsWithChildren": "on",
 				"noVoidTypeReturn": "on"
 			},
 			"performance": {
@@ -86,21 +70,11 @@
 			"suspicious": {
 				"noAssignInExpressions": "on",
 				"noCommentText": "on",
-				"noConfusingLabels": "on",
-				"noDuplicateJsxProps": "on",
-				"noDuplicateObjectKeys": "on",
-				"noDuplicateParameters": "on",
-				"noFallthroughSwitchClause": "on",
 				"noImplicitAnyLet": "on",
-				"noOctalEscape": "on",
-				"noRedeclare": "on",
-				"noRedundantUseStrict": "on",
 				"noShadowRestrictedNames": "on",
 				"noSuspiciousSemicolonInJsx": "on",
-				"useAdjacentOverloadSignatures": "on",
 				"useGetterReturn": "on",
-				"useGoogleFontDisplay": "on",
-				"useIterableCallbackReturn": "on"
+				"useGoogleFontDisplay": "on"
 			}
 		}
 	}

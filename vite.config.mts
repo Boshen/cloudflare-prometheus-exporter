@@ -42,6 +42,22 @@ export default defineConfig({
 		useTabs: true,
 		embeddedLanguageFormatting: "off",
 		sortPackageJson: false,
+		// Same order as Biome. A blank line starts a new block.
+		sortImports: {
+			customGroups: [
+				{ groupName: "protocol", elementNamePattern: ["*:*", "*:*/**"] },
+			],
+			groups: [
+				"protocol",
+				["type-external", "value-external"],
+				["type-internal", "value-internal", "type-subpath", "value-subpath"],
+				["type-parent", "value-parent"],
+				["type-sibling", "value-sibling", "type-index", "value-index"],
+				"unknown",
+			],
+			newlinesBetween: false,
+			partitionByNewline: true,
+		},
 		overrides: [{ files: ["**/*.jsonc"], options: { trailingComma: "none" } }],
 		ignorePatterns: [
 			"worker-configuration.d.ts",
@@ -87,7 +103,37 @@ export default defineConfig({
 			"jsx-a11y/tabindex-no-positive": "error",
 			"jsx-a11y/img-redundant-alt": "error",
 			"jsx-a11y/no-redundant-roles": "error",
-			"jsx-a11y/no-static-element-interactions": "error",
+			"jsx-a11y/no-static-element-interactions": [
+				"error",
+				{
+					handlers: [
+						"onClick",
+						"onContextMenu",
+						"onDblClick",
+						"onDoubleClick",
+						"onDrag",
+						"onDragEnd",
+						"onDragEnter",
+						"onDragExit",
+						"onDragLeave",
+						"onDragOver",
+						"onDragStart",
+						"onDrop",
+						"onMouseDown",
+						"onMouseEnter",
+						"onMouseLeave",
+						"onMouseMove",
+						"onMouseOut",
+						"onMouseOver",
+						"onMouseUp",
+						"onKeyDown",
+						"onKeyPress",
+						"onKeyUp",
+						"onFocus",
+						"onBlur",
+					],
+				},
+			],
 			"jsx-a11y/anchor-has-content": "error",
 			"jsx-a11y/aria-activedescendant-has-tabindex": "error",
 			"jsx-a11y/role-has-required-aria-props": "error",
@@ -107,7 +153,7 @@ export default defineConfig({
 			"jsx-a11y/autocomplete-valid": "error",
 			"jsx-a11y/lang": "error",
 			"eslint/prefer-rest-params": "error",
-			"eslint/no-sequences": "error",
+			"eslint/no-sequences": ["error", { allowInParentheses: false }],
 			"unicorn/no-static-only-class": "error",
 			"eslint/no-useless-constructor": "error",
 			"react/jsx-no-useless-fragment": "error",
@@ -143,6 +189,16 @@ export default defineConfig({
 			"eslint/default-case-last": "error",
 			"unicorn/no-instanceof-array": "error",
 			"react/void-dom-elements-no-children": "error",
+			"eslint/array-callback-return": ["error", { checkForEach: true }],
+			"eslint/no-labels": ["error", { allowLoop: true }],
+			"typescript/adjacent-overload-signatures": "error",
+			// Reports "use strict", which modules do not need.
+			"unicorn/prefer-module": "error",
+			// Sorts the names inside the braces. Oxfmt sorts the declarations.
+			"eslint/sort-imports": [
+				"error",
+				{ ignoreCase: true, ignoreDeclarationSort: true },
+			],
 			"eslint/no-useless-computed-key": "error",
 
 			// Same behavior as Biome: `== null` is allowed.

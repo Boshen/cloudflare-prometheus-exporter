@@ -18,9 +18,9 @@ import { parseCommaSeparated, partitionZonesByTier } from "../lib/filters";
 import { configFromEnv, createLogger, type Logger } from "../lib/logger";
 import { getMetricRefreshDelaySeconds } from "../lib/metric-refresh";
 import {
+	mergeMetricDefinitions,
 	type MetricDefinition,
 	MetricDefinitionSchema,
-	mergeMetricDefinitions,
 } from "../lib/metrics";
 import {
 	type ColumnarMetricSource,

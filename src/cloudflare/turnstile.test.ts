@@ -1,4 +1,4 @@
-import { buildSchema, type GraphQLResolveInfo, graphql, Kind } from "graphql";
+import { buildSchema, graphql, type GraphQLResolveInfo, Kind } from "graphql";
 import { describe, expect, it } from "vite-plus/test";
 import { z } from "zod";
 import { ErrorCode } from "../lib/errors";
