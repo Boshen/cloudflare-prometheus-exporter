@@ -40,6 +40,7 @@
 			},
 			"complexity": {
 				"noAdjacentSpacesInRegex": "on",
+				"noArguments": "on",
 				"noFlatMapIdentity": "on",
 				"noStaticOnlyClass": "on",
 				"noThisInStatic": "on",
@@ -70,6 +71,7 @@
 			"suspicious": {
 				"noAssignInExpressions": "on",
 				"noCommentText": "on",
+				"noDuplicateObjectKeys": "on",
 				"noImplicitAnyLet": "on",
 				"noShadowRestrictedNames": "on",
 				"noSuspiciousSemicolonInJsx": "on",
