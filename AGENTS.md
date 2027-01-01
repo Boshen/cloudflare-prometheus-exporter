@@ -52,7 +52,7 @@ src/
 
 **Linting (Oxlint, `@cloudflare/oxlint-config`):**
 - Rules that are off have a reason in `vite.config.mts`
-- Biome runs only the rules in `biome.json`, which Oxlint lacks or only partly covers
+- Oxlint and Biome both lint. Biome runs its recommended rules, so a problem can be reported twice
 
 **DO Patterns:**
 - State loaded in `blockConcurrencyWhile` constructor

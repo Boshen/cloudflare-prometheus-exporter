@@ -25,59 +25,7 @@
 	"linter": {
 		"enabled": true,
 		"rules": {
-			"recommended": false,
-			"a11y": {
-				"noAutofocus": "on",
-				"noRedundantRoles": "on",
-				"noSvgWithoutTitle": "on",
-				"useAnchorContent": "on",
-				"useAriaPropsForRole": "on",
-				"useAriaPropsSupportedByRole": "on",
-				"useFocusableInteractive": "on",
-				"useHeadingContent": "on",
-				"useSemanticElements": "on",
-				"useValidLang": "on"
-			},
-			"complexity": {
-				"noAdjacentSpacesInRegex": "on",
-				"noArguments": "on",
-				"noFlatMapIdentity": "on",
-				"noStaticOnlyClass": "on",
-				"noThisInStatic": "on",
-				"noUselessContinue": "on",
-				"noUselessStringRaw": "on",
-				"noUselessUndefinedInitialization": "on",
-				"useArrowFunction": "on",
-				"useLiteralKeys": "on",
-				"useOptionalChain": "on",
-				"useSimpleNumberKeys": "on"
-			},
-			"correctness": {
-				"noEmptyCharacterClassInRegex": "on",
-				"noStringCaseMismatch": "on",
-				"noUnreachable": "on",
-				"noUnusedFunctionParameters": "on",
-				"noUnusedImports": "on",
-				"noVoidTypeReturn": "on"
-			},
-			"performance": {
-				"noAccumulatingSpread": "on",
-				"noDynamicNamespaceImportAccess": "on"
-			},
-			"style": {
-				"useArrayLiterals": "on",
-				"useExportType": "on"
-			},
-			"suspicious": {
-				"noAssignInExpressions": "on",
-				"noCommentText": "on",
-				"noDuplicateObjectKeys": "on",
-				"noImplicitAnyLet": "on",
-				"noShadowRestrictedNames": "on",
-				"noSuspiciousSemicolonInJsx": "on",
-				"useGetterReturn": "on",
-				"useGoogleFontDisplay": "on"
-			}
+			"recommended": true
 		}
 	}
 }
