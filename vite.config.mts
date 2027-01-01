@@ -31,6 +31,9 @@ export default defineConfig({
 				],
 				test: {
 					name: "integration",
+					// The Workers test plugin loses the source maps of files from Vitest's
+					// module cache, so failures would point at the wrong line.
+					fsModuleCache: false,
 					include: ["test/integration/**/*.test.ts"],
 					testTimeout: 30_000,
 				},
